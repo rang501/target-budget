@@ -1,60 +1,105 @@
-# Nuxt Starter Template
+# TargetBudget
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+A target-based budgeting and goal planning app built with Nuxt 4, Nuxt UI, and SQLite.
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+## Features
 
-- [Live demo](https://starter-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+- **Monthly budgeting** - Configure income sources and fixed spending categories, then plan each month's budget
+- **Spending category groups** - Organize spending categories under groups with custom icons
+- **Savings & credit card accounts** - Track planned contributions and balances month-to-month
+- **Goal planning** - Create goals with budgets, deadlines, and sub-goals in a tree structure
+- **Goal images** - Attach images to goals for visual motivation
+- **Account funding for goals** - Link goals to accounts to track where money is allocated
+- **Dashboard** - Overview of upcoming months with a donut chart breakdown of spending, goals, accounts, and remaining budget
+- **Google OAuth** - Authentication with role-based access (admin/user) and approval flow
+- **Copy from previous month** - Quickly set up a new month based on last month's values
 
-<a href="https://starter-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png">
-    <img alt="Nuxt Starter Template" src="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png" width="830" height="466">
-  </picture>
-</a>
+## Tech Stack
 
-> The starter template for Vue is on https://github.com/nuxt-ui-templates/starter-vue.
-
-## Quick Start
-
-```bash [Terminal]
-npm create nuxt@latest -- -t github:nuxt-ui-templates/starter
-```
-
-## Deploy your own
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-template.nuxt.dev%2F&demo-title=Nuxt%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
+- [Nuxt 4](https://nuxt.com) with Vue 3 Composition API
+- [Nuxt UI v4](https://ui.nuxt.com) (Tailwind CSS v4)
+- [Drizzle ORM](https://orm.drizzle.team) with SQLite (better-sqlite3)
+- [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils) for Google OAuth
+- TypeScript
 
 ## Setup
 
-Make sure to install the dependencies:
+### Prerequisites
+
+- Node.js 18+
+- pnpm
+
+### 1. Install dependencies
 
 ```bash
 pnpm install
 ```
 
-## Development Server
+### 2. Configure environment variables
 
-Start the development server on `http://localhost:3000`:
+Copy the example env file and fill in the values:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description |
+|---|---|
+| `NUXT_SESSION_PASSWORD` | Session encryption key (at least 32 characters) |
+| `NUXT_OAUTH_GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `NUXT_OAUTH_GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `NUXT_DATABASE_PATH` | Path to SQLite database file (default: `./data/flexbudget.db`) |
+
+To obtain Google OAuth credentials, create a project in the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), enable the Google+ API, and create an OAuth 2.0 Client ID with `http://localhost:3000/auth/google` as an authorized redirect URI.
+
+### 3. Set up the database
+
+Generate and apply the database schema:
+
+```bash
+npx drizzle-kit push
+```
+
+### 4. Start the dev server
 
 ```bash
 pnpm dev
 ```
 
+The app will be available at `http://localhost:3000`.
+
 ## Production
 
-Build the application for production:
+Build for production:
 
 ```bash
 pnpm build
 ```
 
-Locally preview production build:
+Preview the production build locally:
 
 ```bash
 pnpm preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+See the [Nuxt deployment docs](https://nuxt.com/docs/getting-started/deployment) for more information.
+
+## Project Structure
+
+```
+app/
+  components/       # Vue components (charts, managers, pickers)
+  composables/      # Shared state & logic (useGoals, useMonthFunds, etc.)
+  layouts/          # App layout with navigation
+  pages/            # Route pages (dashboard, monthly funds, goals, settings)
+server/
+  api/              # API routes (fund-sources, spending-categories, goals, accounts, etc.)
+  database/
+    schema.ts       # Drizzle ORM schema
+    migrations/     # Generated migrations
+  utils/            # Server utilities (db connection, balance computation)
+```
+
+## License
+
+[MIT](LICENSE)

@@ -12,8 +12,8 @@ useHead({
 })
 
 useSeoMeta({
-  title: 'FlexBudget',
-  description: 'Flexible budgeting and goal planning app'
+  title: 'TargetBudget',
+  description: 'Target-based budgeting and goal planning app'
 })
 </script>
 

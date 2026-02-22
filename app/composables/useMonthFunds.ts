@@ -13,6 +13,7 @@ export interface SpendingEntry {
   groupId: number | null
   groupLabel: string | null
   groupIcon: string | null
+  groupSortOrder: number | null
 }
 
 export interface AccountEntry {
@@ -44,12 +45,12 @@ export function useMonthFunds() {
   const loading = useState('month-funds-loading', () => false)
   const requestFetch = useRequestFetch()
 
-  const totalFunds = computed(() => fundEntries.value.reduce((sum, e) => sum + e.amount, 0))
-  const totalSpending = computed(() => spendingEntries.value.reduce((sum, e) => sum + e.amount, 0))
+  const totalFunds = computed(() => fundEntries.value.reduce((sum, e) => sum + (Number(e.amount) || 0), 0))
+  const totalSpending = computed(() => spendingEntries.value.reduce((sum, e) => sum + (Number(e.amount) || 0), 0))
   const totalAccountContributions = computed(() =>
     accountEntries.value
-      .filter(e => e.plannedAmount > 0)
-      .reduce((sum, e) => sum + e.plannedAmount, 0)
+      .filter(e => (Number(e.plannedAmount) || 0) > 0)
+      .reduce((sum, e) => sum + (Number(e.plannedAmount) || 0), 0)
   )
   const remaining = computed(() => totalFunds.value - totalSpending.value - totalAccountContributions.value)
 

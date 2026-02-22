@@ -41,7 +41,7 @@ async function handleLogout() {
       <template #left>
         <NuxtLink to="/" class="flex items-center gap-2">
           <UIcon name="i-lucide-wallet" class="w-6 h-6 text-primary" />
-          <span class="font-bold text-lg">FlexBudget</span>
+          <span class="font-bold text-lg">TargetBudget</span>
         </NuxtLink>
       </template>
 

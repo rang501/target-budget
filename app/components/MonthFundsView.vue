@@ -96,6 +96,7 @@ interface SpendingGroup {
   groupId: number | null
   label: string | null
   icon: string | null
+  sortOrder: number | null
   entries: typeof spendingEntries.value
 }
 
@@ -109,17 +110,18 @@ const groupedSpending = computed(() => {
         groupId: key,
         label: entry.groupLabel,
         icon: entry.groupIcon,
+        sortOrder: entry.groupSortOrder,
         entries: []
       })
     }
     groups.get(key)!.entries.push(entry)
   }
 
-  // Sort: grouped items first (by group label), ungrouped last
+  // Sort: grouped items first (by group sortOrder from settings), ungrouped last
   return [...groups.values()].sort((a, b) => {
     if (a.groupId === null) return 1
     if (b.groupId === null) return -1
-    return (a.label ?? '').localeCompare(b.label ?? '')
+    return (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
   })
 })
 const remaining = computed(() => totalFunds.value - totalSpending.value - totalAccountContributions.value - totalGoalBudgets.value)
@@ -184,18 +186,26 @@ async function handleGoalPanelSaved() {
       <template v-else>
         <!-- Summary -->
         <UCard :class="remaining >= 0 ? 'ring-success/30 ring-2' : 'ring-error/30 ring-2'">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm text-muted">Remaining Budget</p>
-              <p class="text-3xl font-bold" :class="remaining >= 0 ? 'text-success' : 'text-error'">
-                {{ formatCurrency(remaining) }}
-              </p>
-            </div>
-            <div class="text-right text-sm text-muted">
-              <p>{{ formatCurrency(totalFunds) }} income</p>
-              <p>- {{ formatCurrency(totalSpending) }} spending</p>
-              <p v-if="totalAccountContributions > 0">- {{ formatCurrency(totalAccountContributions) }} accounts</p>
-              <p v-if="totalGoalBudgets > 0">- {{ formatCurrency(totalGoalBudgets) }} goals</p>
+          <div class="flex items-center justify-between gap-6">
+            <MonthBreakdownChart
+              :spending="totalSpending"
+              :goals="totalGoalBudgets"
+              :accounts="totalAccountContributions"
+              :remaining="Math.max(remaining, 0)"
+            />
+            <div class="flex-1 space-y-3">
+              <div>
+                <p class="text-sm text-muted">Remaining Budget</p>
+                <p class="text-3xl font-bold" :class="remaining >= 0 ? 'text-success' : 'text-error'">
+                  {{ formatCurrency(remaining) }}
+                </p>
+              </div>
+              <div class="text-sm text-muted space-y-1">
+                <p>{{ formatCurrency(totalFunds) }} income</p>
+                <p>- {{ formatCurrency(totalSpending) }} spending</p>
+                <p v-if="totalAccountContributions > 0">- {{ formatCurrency(totalAccountContributions) }} accounts</p>
+                <p v-if="totalGoalBudgets > 0">- {{ formatCurrency(totalGoalBudgets) }} goals</p>
+              </div>
             </div>
           </div>
         </UCard>

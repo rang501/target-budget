@@ -56,7 +56,8 @@ export default defineEventHandler(async (event) => {
         amount: spendingEntryMap.get(c.id) ?? 0,
         groupId: c.groupId,
         groupLabel: group?.label ?? null,
-        groupIcon: group?.icon ?? null
+        groupIcon: group?.icon ?? null,
+        groupSortOrder: group?.sortOrder ?? null
       }
     })
 
