@@ -39,8 +39,14 @@ async function handleLogout() {
   <div>
     <UHeader v-if="loggedIn">
       <template #left>
-        <NuxtLink to="/" class="flex items-center gap-2">
-          <UIcon name="i-lucide-wallet" class="w-6 h-6 text-primary" />
+        <NuxtLink
+          to="/"
+          class="flex items-center gap-2"
+        >
+          <UIcon
+            name="i-lucide-wallet"
+            class="w-6 h-6 text-primary"
+          />
           <span class="font-bold text-lg">TargetBudget</span>
         </NuxtLink>
       </template>
@@ -58,15 +64,28 @@ async function handleLogout() {
             ]
           ]"
         >
-          <UButton color="neutral" variant="ghost" size="sm" class="gap-2">
-            <UAvatar :src="(user as any)?.avatarUrl" :alt="user?.name || ''" size="xs" />
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            class="gap-2"
+          >
+            <UAvatar
+              :src="(user as any)?.avatarUrl"
+              :alt="user?.name || ''"
+              size="xs"
+            />
             <span class="hidden sm:inline text-sm">{{ user?.name }}</span>
           </UButton>
         </UDropdownMenu>
       </template>
 
       <template #body>
-        <UNavigationMenu :items="navItems" orientation="vertical" class="-mx-2.5" />
+        <UNavigationMenu
+          :items="navItems"
+          orientation="vertical"
+          class="-mx-2.5"
+        />
       </template>
     </UHeader>
 

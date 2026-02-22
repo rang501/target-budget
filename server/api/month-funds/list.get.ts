@@ -105,7 +105,7 @@ export default defineEventHandler(async () => {
     deadline: goals.deadline,
     deadlineType: goals.deadlineType,
     done: goals.done,
-    parentId: goals.parentId,
+    parentId: goals.parentId
   }).from(goals)
 
   const goalTree = buildTree(allGoals, null)
@@ -158,7 +158,7 @@ export default defineEventHandler(async () => {
 
   const months = Array.from(monthMap.values())
     .sort((a, b) => b.year - a.year || b.month - a.month)
-    .map(m => {
+    .map((m) => {
       const totalGoalBudgets = collectGoalBudgetsForMonth(goalTree, m.year, m.month)
       return {
         ...m,

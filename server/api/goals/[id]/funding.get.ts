@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
     accountId: goalAccountFunding.accountId,
     amount: goalAccountFunding.amount,
     accountLabel: accounts.label,
-    accountType: accounts.type,
+    accountType: accounts.type
   })
     .from(goalAccountFunding)
     .innerJoin(accounts, eq(goalAccountFunding.accountId, accounts.id))

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { eq, and, isNull, sql } from 'drizzle-orm'
+import { eq, isNull, sql } from 'drizzle-orm'
 import { goals } from '../../database/schema'
 
 const schema = z.object({

@@ -1,13 +1,6 @@
 import { eq, asc } from 'drizzle-orm'
 import { monthAccountEntries } from '../database/schema'
 
-interface MonthEntry {
-  year: number
-  month: number
-  plannedAmount: number
-  actualBalance: number | null
-}
-
 /**
  * Compute the accumulated balance for an account up to (year, month).
  *
@@ -27,7 +20,7 @@ export async function computeAccountBalance(
     year: monthAccountEntries.year,
     month: monthAccountEntries.month,
     plannedAmount: monthAccountEntries.plannedAmount,
-    actualBalance: monthAccountEntries.actualBalance,
+    actualBalance: monthAccountEntries.actualBalance
   }).from(monthAccountEntries)
     .where(eq(monthAccountEntries.accountId, accountId))
     .orderBy(asc(monthAccountEntries.year), asc(monthAccountEntries.month))

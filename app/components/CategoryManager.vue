@@ -17,7 +17,6 @@ const emit = defineEmits<{
   reorder: [items: Array<{ id: number, sortOrder: number }>]
 }>()
 
-const toast = useToast()
 const newLabel = ref('')
 const editingId = ref<number | null>(null)
 const editingLabel = ref('')
@@ -124,15 +123,37 @@ const sortedItems = computed(() => [...props.items].sort((a, b) => a.sortOrder -
           @keydown.enter="saveEdit"
           @keydown.escape="cancelEdit"
         />
-        <UButton icon="i-lucide-check" size="xs" color="primary" variant="ghost" @click="saveEdit" />
-        <UButton icon="i-lucide-x" size="xs" color="neutral" variant="ghost" @click="cancelEdit" />
+        <UButton
+          icon="i-lucide-check"
+          size="xs"
+          color="primary"
+          variant="ghost"
+          @click="saveEdit"
+        />
+        <UButton
+          icon="i-lucide-x"
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          @click="cancelEdit"
+        />
       </template>
 
       <!-- Display mode -->
       <template v-else>
-        <span class="flex-1 text-sm" :class="{ 'line-through': !item.active }">{{ item.label }}</span>
+        <span
+          class="flex-1 text-sm"
+          :class="{ 'line-through': !item.active }"
+        >{{ item.label }}</span>
 
-        <UBadge v-if="!item.active" variant="subtle" color="neutral" size="xs">inactive</UBadge>
+        <UBadge
+          v-if="!item.active"
+          variant="subtle"
+          color="neutral"
+          size="xs"
+        >
+          inactive
+        </UBadge>
 
         <UButton
           icon="i-lucide-pencil"

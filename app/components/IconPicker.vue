@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   modelValue: string
 }>()
 
@@ -67,7 +67,10 @@ function selectIcon(icon: string) {
           :class="icon === modelValue ? 'bg-primary/15 text-primary' : ''"
           @click="selectIcon(icon)"
         >
-          <UIcon :name="icon" class="w-5 h-5" />
+          <UIcon
+            :name="icon"
+            class="w-5 h-5"
+          />
         </button>
       </div>
     </template>

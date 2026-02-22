@@ -52,13 +52,28 @@ async function handlePanelSaved() {
 <template>
   <div class="space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Calendar</h1>
+      <h1 class="text-2xl font-bold">
+        Calendar
+      </h1>
       <div class="flex items-center gap-2">
-        <UBadge v-if="googleConnected" variant="subtle" color="success" size="sm">
-          <UIcon name="i-simple-icons-google" class="w-3 h-3 mr-1" />
+        <UBadge
+          v-if="googleConnected"
+          variant="subtle"
+          color="success"
+          size="sm"
+        >
+          <UIcon
+            name="i-simple-icons-google"
+            class="w-3 h-3 mr-1"
+          />
           Calendar connected
         </UBadge>
-        <UBadge v-else variant="subtle" color="neutral" size="sm">
+        <UBadge
+          v-else
+          variant="subtle"
+          color="neutral"
+          size="sm"
+        >
           Google Calendar not connected
         </UBadge>
       </div>
@@ -81,7 +96,10 @@ async function handlePanelSaved() {
       <div class="flex items-center gap-1">
         <span class="w-3 h-3 rounded bg-warning/20" /> Month target
       </div>
-      <div v-if="googleConnected" class="flex items-center gap-1">
+      <div
+        v-if="googleConnected"
+        class="flex items-center gap-1"
+      >
         <span class="w-3 h-3 rounded bg-secondary/20" /> Google Calendar
       </div>
     </div>
@@ -89,7 +107,9 @@ async function handlePanelSaved() {
     <!-- Goal panel -->
     <USlideover v-model:open="showPanel">
       <template #header>
-        <h3 class="text-lg font-semibold">{{ selectedGoal?.title }}</h3>
+        <h3 class="text-lg font-semibold">
+          {{ selectedGoal?.title }}
+        </h3>
       </template>
       <template #body>
         <GoalPanel

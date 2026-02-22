@@ -13,15 +13,6 @@ defineProps<{
 const emit = defineEmits<{
   goalClick: [goal: Goal]
 }>()
-
-function deadlineColor(type: string | null): string {
-  switch (type) {
-    case 'day': return 'primary'
-    case 'week': return 'info'
-    case 'month': return 'warning'
-    default: return 'neutral'
-  }
-}
 </script>
 
 <template>
@@ -50,10 +41,16 @@ function deadlineColor(type: string | null): string {
         }"
         @click="emit('goalClick', goal)"
       >
-        <span v-if="goal.budget" class="font-medium">{{ formatCurrency(goal.budget) }}</span>
+        <span
+          v-if="goal.budget"
+          class="font-medium"
+        >{{ formatCurrency(goal.budget) }}</span>
         {{ goal.title }}
       </div>
-      <p v-if="goals.length > 3" class="text-xs text-muted px-1">
+      <p
+        v-if="goals.length > 3"
+        class="text-xs text-muted px-1"
+      >
         +{{ goals.length - 3 }} more
       </p>
 

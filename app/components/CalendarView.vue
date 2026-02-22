@@ -11,7 +11,7 @@ const emit = defineEmits<{
   goalClick: [goal: Goal]
 }>()
 
-const { currentDate, currentMonth, monthLabel, calendarDays, nextMonth, prevMonth, goToToday, getGoalsForDay, getEventsForDay, isSameDay } = useCalendar()
+const { currentMonth, monthLabel, calendarDays, nextMonth, prevMonth, goToToday, getGoalsForDay, getEventsForDay, isSameDay } = useCalendar()
 
 const today = new Date()
 const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -22,11 +22,31 @@ const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
     <!-- Month navigation -->
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2">
-        <UButton icon="i-lucide-chevron-left" variant="ghost" color="neutral" size="sm" @click="prevMonth" />
-        <UButton icon="i-lucide-chevron-right" variant="ghost" color="neutral" size="sm" @click="nextMonth" />
-        <h2 class="text-lg font-semibold ml-2">{{ monthLabel }}</h2>
+        <UButton
+          icon="i-lucide-chevron-left"
+          variant="ghost"
+          color="neutral"
+          size="sm"
+          @click="prevMonth"
+        />
+        <UButton
+          icon="i-lucide-chevron-right"
+          variant="ghost"
+          color="neutral"
+          size="sm"
+          @click="nextMonth"
+        />
+        <h2 class="text-lg font-semibold ml-2">
+          {{ monthLabel }}
+        </h2>
       </div>
-      <UButton label="Today" variant="outline" color="neutral" size="sm" @click="goToToday" />
+      <UButton
+        label="Today"
+        variant="outline"
+        color="neutral"
+        size="sm"
+        @click="goToToday"
+      />
     </div>
 
     <!-- Day of week headers -->

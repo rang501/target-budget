@@ -58,7 +58,10 @@ const deadlineInput = computed({
     return state.deadline
   },
   set(val: string) {
-    if (!val) { state.deadline = null; return }
+    if (!val) {
+      state.deadline = null
+      return
+    }
     if (state.deadlineType === 'month') state.deadline = val + '-01'
     else if (state.deadlineType === 'week') state.deadline = weekToDate(val)
     else state.deadline = val
@@ -79,8 +82,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     await updateGoal(props.goal.id, event.data)
     toast.add({ title: 'Goal updated', color: 'success' })
     emit('saved')
-  } catch (e: any) {
-    toast.add({ title: 'Error', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Error', description: (e as Error).message, color: 'error' })
   } finally {
     submitting.value = false
   }
@@ -101,7 +104,7 @@ async function fetchImages() {
   if (!props.goal?.id) return
   loadingImages.value = true
   try {
-    const data = await $fetch<any>(`/api/goals/${props.goal.id}`)
+    const data = await $fetch<{ images: GoalImage[] }>(`/api/goals/${props.goal.id}`)
     images.value = data.images || []
   } finally {
     loadingImages.value = false
@@ -121,8 +124,8 @@ async function uploadImage(files: FileList | File[]) {
     })
     images.value.push(...created)
     toast.add({ title: 'Image uploaded', color: 'success' })
-  } catch (e: any) {
-    toast.add({ title: 'Upload failed', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Upload failed', description: (e as Error).message, color: 'error' })
   }
 }
 
@@ -131,8 +134,8 @@ async function deleteImage(imageId: number) {
     await $fetch(`/api/images/${imageId}`, { method: 'DELETE' })
     images.value = images.value.filter(i => i.id !== imageId)
     toast.add({ title: 'Image deleted', color: 'success' })
-  } catch (e: any) {
-    toast.add({ title: 'Delete failed', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Delete failed', description: (e as Error).message, color: 'error' })
   }
 }
 
@@ -216,8 +219,8 @@ async function handleSaveFunding() {
     )
     toast.add({ title: 'Funding saved', color: 'success' })
     emit('saved')
-  } catch (e: any) {
-    toast.add({ title: 'Error', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Error', description: (e as Error).message, color: 'error' })
   } finally {
     savingFunding.value = false
   }
@@ -229,22 +232,50 @@ watch(() => props.goal?.id, () => {
 </script>
 
 <template>
-  <div v-if="goal" class="space-y-6">
+  <div
+    v-if="goal"
+    class="space-y-6"
+  >
     <!-- Status badge -->
     <div class="flex items-center gap-2">
-      <UBadge :color="goal.done ? 'success' : 'primary'" variant="subtle">
+      <UBadge
+        :color="goal.done ? 'success' : 'primary'"
+        variant="subtle"
+      >
         {{ goal.done ? 'Completed' : 'Active' }}
       </UBadge>
     </div>
 
     <!-- Editable form -->
-    <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-      <UFormField label="Title" name="title" required>
-        <UInput v-model="state.title" placeholder="e.g., Garden tools, Trip to Japan" class="w-full" />
+    <UForm
+      :schema="schema"
+      :state="state"
+      class="space-y-4"
+      @submit="onSubmit"
+    >
+      <UFormField
+        label="Title"
+        name="title"
+        required
+      >
+        <UInput
+          v-model="state.title"
+          placeholder="e.g., Garden tools, Trip to Japan"
+          class="w-full"
+        />
       </UFormField>
 
-      <UFormField label="Budget" name="budget">
-        <UInput v-model.number="state.budget" type="number" step="0.01" placeholder="0.00" class="w-full">
+      <UFormField
+        label="Budget"
+        name="budget"
+      >
+        <UInput
+          v-model.number="state.budget"
+          type="number"
+          step="0.01"
+          placeholder="0.00"
+          class="w-full"
+        >
           <template #leading>
             <span class="text-muted text-sm">€</span>
           </template>
@@ -252,7 +283,10 @@ watch(() => props.goal?.id, () => {
       </UFormField>
 
       <div class="grid grid-cols-2 gap-4">
-        <UFormField label="Target precision" name="deadlineType">
+        <UFormField
+          label="Target precision"
+          name="deadlineType"
+        >
           <USelect
             v-model="state.deadlineType"
             :items="deadlineTypeOptions"
@@ -261,23 +295,48 @@ watch(() => props.goal?.id, () => {
           />
         </UFormField>
 
-        <UFormField label="Target date" name="deadline">
-          <UInput v-model="deadlineInput" :type="deadlineInputType" class="w-full" />
+        <UFormField
+          label="Target date"
+          name="deadline"
+        >
+          <UInput
+            v-model="deadlineInput"
+            :type="deadlineInputType"
+            class="w-full"
+          />
         </UFormField>
       </div>
 
-      <UFormField label="Notes" name="notes">
-        <UTextarea v-model="state.notes" placeholder="Additional details, links, notes..." :rows="3" class="w-full" />
+      <UFormField
+        label="Notes"
+        name="notes"
+      >
+        <UTextarea
+          v-model="state.notes"
+          placeholder="Additional details, links, notes..."
+          :rows="3"
+          class="w-full"
+        />
       </UFormField>
 
       <div class="flex justify-end">
-        <UButton type="submit" label="Save" icon="i-lucide-check" :loading="submitting" />
+        <UButton
+          type="submit"
+          label="Save"
+          icon="i-lucide-check"
+          :loading="submitting"
+        />
       </div>
     </UForm>
 
     <!-- Account Funding -->
-    <div v-if="showFunding" class="space-y-3 border-t border-default pt-4">
-      <p class="text-sm text-muted font-medium">Account Funding</p>
+    <div
+      v-if="showFunding"
+      class="space-y-3 border-t border-default pt-4"
+    >
+      <p class="text-sm text-muted font-medium">
+        Account Funding
+      </p>
       <p class="text-xs text-muted">
         Specify how much of this goal's budget comes from accounts.
         Unfunded: <strong :class="unfundedAmount < 0 ? 'text-error' : ''">{{ formatCurrency(unfundedAmount) }}</strong>
@@ -313,7 +372,10 @@ watch(() => props.goal?.id, () => {
             </template>
           </UInput>
         </div>
-        <p v-if="getProjection(entry.accountId)" class="text-xs text-muted">
+        <p
+          v-if="getProjection(entry.accountId)"
+          class="text-xs text-muted"
+        >
           Available at target: {{ formatCurrency(getProjection(entry.accountId)!.available) }}
         </p>
       </div>
@@ -333,20 +395,42 @@ watch(() => props.goal?.id, () => {
 
     <!-- Images -->
     <div class="space-y-2 border-t border-default pt-4">
-      <p class="text-sm text-muted font-medium">Images</p>
-      <div v-if="images.length" class="grid grid-cols-2 gap-2">
-        <div v-for="img in images" :key="img.id" class="relative group rounded-lg overflow-hidden">
-          <img :src="`/api/images/${img.id}`" :alt="img.filename" class="w-full h-32 object-cover" />
+      <p class="text-sm text-muted font-medium">
+        Images
+      </p>
+      <div
+        v-if="images.length"
+        class="grid grid-cols-2 gap-2"
+      >
+        <div
+          v-for="img in images"
+          :key="img.id"
+          class="relative group rounded-lg overflow-hidden"
+        >
+          <img
+            :src="`/api/images/${img.id}`"
+            :alt="img.filename"
+            class="w-full h-32 object-cover"
+          >
           <button
             class="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity bg-black/50 rounded-full p-1"
             @click="deleteImage(img.id)"
           >
-            <UIcon name="i-lucide-x" class="text-white w-4 h-4" />
+            <UIcon
+              name="i-lucide-x"
+              class="text-white w-4 h-4"
+            />
           </button>
         </div>
       </div>
       <label class="block">
-        <input type="file" accept="image/*" multiple class="hidden" @change="onFileChange" />
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          class="hidden"
+          @change="onFileChange"
+        >
         <UButton
           label="Upload Image"
           icon="i-lucide-image-plus"

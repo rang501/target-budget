@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GoalTreeItem } from '~/composables/useGoals'
+import type { Goal, GoalTreeItem } from '~/composables/useGoals'
 
 const props = defineProps<{
   showCompleted?: boolean
@@ -10,7 +10,7 @@ const toast = useToast()
 
 const showForm = ref(false)
 const showPanel = ref(false)
-const selectedGoal = ref<any>(null)
+const selectedGoal = ref<Goal | null>(null)
 const editParentId = ref<number | null>(null)
 const confirmDelete = ref(false)
 const goalToDelete = ref<GoalTreeItem | null>(null)
@@ -42,7 +42,7 @@ function flattenTree(items: GoalTreeItem[], level = 0): Array<{ item: GoalTreeIt
 
 const flatItems = computed(() => flattenTree(filteredTree.value))
 
-async function toggleDone(goal: any) {
+async function toggleDone(goal: Goal) {
   await updateGoal(goal.id, { done: !goal.done })
 }
 
@@ -52,7 +52,7 @@ function openCreate(parentId: number | null = null) {
   showForm.value = true
 }
 
-function openPanel(goal: any) {
+function openPanel(goal: Goal) {
   selectedGoal.value = goal
   showPanel.value = true
 }
@@ -71,8 +71,8 @@ async function confirmDeleteGoal() {
     if (selectedGoal.value?.id === goalToDelete.value.goal.id) {
       showPanel.value = false
     }
-  } catch (e: any) {
-    toast.add({ title: 'Error', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Error', description: (e as Error).message, color: 'error' })
   }
   confirmDelete.value = false
   goalToDelete.value = null
@@ -138,7 +138,7 @@ async function onDrop(index: number) {
   const targetSortIndex = siblings.findIndex(g => g.id === targetItem.item.goal.id)
   const insertAt = targetSortIndex === -1 ? siblings.length : targetSortIndex
 
-  siblings.splice(insertAt, 0, draggedItem.item.goal as any)
+  siblings.splice(insertAt, 0, draggedItem.item.goal)
 
   const reorderItems = siblings.map((g, i) => ({
     id: g.id,
@@ -149,8 +149,8 @@ async function onDrop(index: number) {
   try {
     await reorderGoals(reorderItems)
     await fetchGoals()
-  } catch (e: any) {
-    toast.add({ title: 'Reorder failed', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Reorder failed', description: (e as Error).message, color: 'error' })
   }
 
   dragIndex.value = null
@@ -165,14 +165,32 @@ function onDragEnd() {
 
 <template>
   <div>
-    <div v-if="flatItems.length === 0" class="text-center py-12 text-muted">
-      <UIcon name="i-lucide-target" class="w-12 h-12 mx-auto mb-4 opacity-50" />
-      <p class="text-lg">No goals yet</p>
-      <p class="text-sm">Create your first goal to get started</p>
-      <UButton label="Create Goal" icon="i-lucide-plus" class="mt-4" @click="openCreate()" />
+    <div
+      v-if="flatItems.length === 0"
+      class="text-center py-12 text-muted"
+    >
+      <UIcon
+        name="i-lucide-target"
+        class="w-12 h-12 mx-auto mb-4 opacity-50"
+      />
+      <p class="text-lg">
+        No goals yet
+      </p>
+      <p class="text-sm">
+        Create your first goal to get started
+      </p>
+      <UButton
+        label="Create Goal"
+        icon="i-lucide-plus"
+        class="mt-4"
+        @click="openCreate()"
+      />
     </div>
 
-    <div v-else class="rounded-lg overflow-hidden border border-default">
+    <div
+      v-else
+      class="rounded-lg overflow-hidden border border-default"
+    >
       <div
         v-for="({ item, level }, index) in flatItems"
         :key="item.goal.id"
@@ -211,7 +229,10 @@ function onDragEnd() {
           name="i-lucide-chevron-down"
           class="w-4 h-4 text-muted shrink-0"
         />
-        <span v-else class="w-4 shrink-0" />
+        <span
+          v-else
+          class="w-4 shrink-0"
+        />
 
         <!-- Title -->
         <span
@@ -233,9 +254,15 @@ function onDragEnd() {
         </UBadge>
 
         <!-- Budget -->
-        <span v-if="item.totalBudget > 0" class="text-sm font-medium text-primary shrink-0">
+        <span
+          v-if="item.totalBudget > 0"
+          class="text-sm font-medium text-primary shrink-0"
+        >
           {{ formatCurrency(item.totalBudget) }}
-          <span v-if="item.goal.budget && item.children?.length" class="text-muted text-xs">
+          <span
+            v-if="item.goal.budget && item.children?.length"
+            class="text-muted text-xs"
+          >
             ({{ formatCurrency(item.goal.budget) }})
           </span>
         </span>
@@ -267,7 +294,9 @@ function onDragEnd() {
     <!-- Create Modal (only for new goals) -->
     <UModal v-model:open="showForm">
       <template #header>
-        <h3 class="text-lg font-semibold">New Goal</h3>
+        <h3 class="text-lg font-semibold">
+          New Goal
+        </h3>
       </template>
       <template #body>
         <GoalForm
@@ -281,7 +310,9 @@ function onDragEnd() {
     <!-- Edit Panel (slideover with inline editing) -->
     <USlideover v-model:open="showPanel">
       <template #header>
-        <h3 class="text-lg font-semibold">{{ selectedGoal?.title }}</h3>
+        <h3 class="text-lg font-semibold">
+          {{ selectedGoal?.title }}
+        </h3>
       </template>
       <template #body>
         <GoalPanel
@@ -296,20 +327,34 @@ function onDragEnd() {
     <!-- Delete Confirmation -->
     <UModal v-model:open="confirmDelete">
       <template #header>
-        <h3 class="text-lg font-semibold">Delete Goal</h3>
+        <h3 class="text-lg font-semibold">
+          Delete Goal
+        </h3>
       </template>
       <template #body>
         <p>
           Are you sure you want to delete <strong>{{ goalToDelete?.goal.title }}</strong>?
         </p>
-        <p v-if="goalToDelete?.children?.length" class="text-sm text-warning mt-2">
+        <p
+          v-if="goalToDelete?.children?.length"
+          class="text-sm text-warning mt-2"
+        >
           This will also delete {{ goalToDelete.children.length }} sub-goal(s).
         </p>
       </template>
       <template #footer>
         <div class="flex justify-end gap-2">
-          <UButton label="Cancel" color="neutral" variant="ghost" @click="confirmDelete = false" />
-          <UButton label="Delete" color="error" @click="confirmDeleteGoal" />
+          <UButton
+            label="Cancel"
+            color="neutral"
+            variant="ghost"
+            @click="confirmDelete = false"
+          />
+          <UButton
+            label="Delete"
+            color="error"
+            @click="confirmDeleteGoal"
+          />
         </div>
       </template>
     </UModal>

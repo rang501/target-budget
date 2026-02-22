@@ -1,4 +1,4 @@
-import { eq, ne, and, sql } from 'drizzle-orm'
+import { eq, ne, sql } from 'drizzle-orm'
 import { goals, accounts, goalAccountFunding } from '../../../database/schema'
 
 export default defineEventHandler(async (event) => {
@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   // Get the goal's deadline
   const [goal] = await db.select({
     deadline: goals.deadline,
-    deadlineType: goals.deadlineType,
+    deadlineType: goals.deadlineType
   }).from(goals).where(eq(goals.id, goalId)).limit(1)
 
   if (!goal?.deadline) return []
@@ -41,7 +41,7 @@ export default defineEventHandler(async (event) => {
 
   const otherFundingMap = new Map(otherFunding.map(f => [f.accountId, f.totalAmount]))
 
-  return activeAccounts.map(a => {
+  return activeAccounts.map((a) => {
     const balance = balances.get(a.id)
     const projected = balance?.balanceAfter ?? 0
     const otherGoalsFunding = otherFundingMap.get(a.id) ?? 0
@@ -51,7 +51,7 @@ export default defineEventHandler(async (event) => {
       type: a.type,
       projectedBalance: projected,
       otherGoalsFunding,
-      available: projected - otherGoalsFunding,
+      available: projected - otherGoalsFunding
     }
   })
 })

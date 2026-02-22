@@ -16,10 +16,20 @@ const title = formatMonthLabel(year, month)
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" to="/funds" />
-      <h1 class="text-2xl font-bold">{{ title }}</h1>
+      <UButton
+        icon="i-lucide-arrow-left"
+        color="neutral"
+        variant="ghost"
+        to="/funds"
+      />
+      <h1 class="text-2xl font-bold">
+        {{ title }}
+      </h1>
     </div>
 
-    <MonthFundsView :year="year" :month="month" />
+    <MonthFundsView
+      :year="year"
+      :month="month"
+    />
   </div>
 </template>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
+import type { Goal } from '~/composables/useGoals'
 
 const props = defineProps<{
-  goal?: any
+  goal?: Goal
   parentId?: number | null
 }>()
 const emit = defineEmits<{
@@ -50,7 +51,10 @@ const deadlineInput = computed({
     return state.deadline
   },
   set(val: string) {
-    if (!val) { state.deadline = null; return }
+    if (!val) {
+      state.deadline = null
+      return
+    }
     if (state.deadlineType === 'month') state.deadline = val + '-01'
     else if (state.deadlineType === 'week') state.deadline = weekToDate(val)
     else state.deadline = val
@@ -76,8 +80,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       toast.add({ title: 'Goal created', color: 'success' })
     }
     emit('saved')
-  } catch (e: any) {
-    toast.add({ title: 'Error', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Error', description: (e as Error).message, color: 'error' })
   } finally {
     submitting.value = false
   }
@@ -85,13 +89,35 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-    <UFormField label="Title" name="title" required>
-      <UInput v-model="state.title" placeholder="e.g., Garden tools, Trip to Japan" class="w-full" />
+  <UForm
+    :schema="schema"
+    :state="state"
+    class="space-y-4"
+    @submit="onSubmit"
+  >
+    <UFormField
+      label="Title"
+      name="title"
+      required
+    >
+      <UInput
+        v-model="state.title"
+        placeholder="e.g., Garden tools, Trip to Japan"
+        class="w-full"
+      />
     </UFormField>
 
-    <UFormField label="Budget" name="budget">
-      <UInput v-model.number="state.budget" type="number" step="0.01" placeholder="0.00" class="w-full">
+    <UFormField
+      label="Budget"
+      name="budget"
+    >
+      <UInput
+        v-model.number="state.budget"
+        type="number"
+        step="0.01"
+        placeholder="0.00"
+        class="w-full"
+      >
         <template #leading>
           <span class="text-muted text-sm">€</span>
         </template>
@@ -99,7 +125,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     </UFormField>
 
     <div class="grid grid-cols-2 gap-4">
-      <UFormField label="Target precision" name="deadlineType">
+      <UFormField
+        label="Target precision"
+        name="deadlineType"
+      >
         <USelect
           v-model="state.deadlineType"
           :items="deadlineTypeOptions"
@@ -108,18 +137,42 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         />
       </UFormField>
 
-      <UFormField label="Target date" name="deadline">
-        <UInput v-model="deadlineInput" :type="deadlineInputType" class="w-full" />
+      <UFormField
+        label="Target date"
+        name="deadline"
+      >
+        <UInput
+          v-model="deadlineInput"
+          :type="deadlineInputType"
+          class="w-full"
+        />
       </UFormField>
     </div>
 
-    <UFormField label="Notes" name="notes">
-      <UTextarea v-model="state.notes" placeholder="Additional details, links, notes..." :rows="4" class="w-full" />
+    <UFormField
+      label="Notes"
+      name="notes"
+    >
+      <UTextarea
+        v-model="state.notes"
+        placeholder="Additional details, links, notes..."
+        :rows="4"
+        class="w-full"
+      />
     </UFormField>
 
     <div class="flex justify-end gap-2 pt-2">
-      <UButton label="Cancel" color="neutral" variant="ghost" @click="emit('cancel')" />
-      <UButton type="submit" :label="isEditing ? 'Update' : 'Create'" :loading="submitting" />
+      <UButton
+        label="Cancel"
+        color="neutral"
+        variant="ghost"
+        @click="emit('cancel')"
+      />
+      <UButton
+        type="submit"
+        :label="isEditing ? 'Update' : 'Create'"
+        :loading="submitting"
+      />
     </div>
   </UForm>
 </template>

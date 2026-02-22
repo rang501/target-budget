@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Goals targeting this month, using tree to include children's budgets
+import type { Goal, GoalTreeItem } from '~/composables/useGoals'
+
 const props = defineProps<{
   year: number
   month: number
@@ -24,16 +27,13 @@ const saving = ref(false)
 
 await Promise.all([fetchMonth(props.year, props.month), fetchGoals()])
 
-// Goals targeting this month, using tree to include children's budgets
-import type { GoalTreeItem } from '~/composables/useGoals'
-
 interface MonthGoalEntry {
   id: number
   title: string
   deadline: string
   deadlineType: string | null
   totalBudget: number
-  goal: any
+  goal: Goal
 }
 
 function deadlineMatchesMonth(deadline: string, deadlineType: string | null, monthPrefix: string, monthStart: Date, monthEnd: Date): boolean {
@@ -131,8 +131,8 @@ async function handleSave() {
   try {
     await saveMonth(props.year, props.month)
     toast.add({ title: 'Month saved', color: 'success' })
-  } catch (e: any) {
-    toast.add({ title: 'Error', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Error', description: (e as Error).message, color: 'error' })
   } finally {
     saving.value = false
   }
@@ -142,16 +142,16 @@ async function handleCopy() {
   try {
     await copyFromPrevious(props.year, props.month)
     toast.add({ title: 'Copied from previous month', color: 'success' })
-  } catch (e: any) {
-    toast.add({ title: 'Copy failed', description: e.message, color: 'error' })
+  } catch (e: unknown) {
+    toast.add({ title: 'Copy failed', description: (e as Error).message, color: 'error' })
   }
 }
 
 // Goal panel
 const showGoalPanel = ref(false)
-const selectedGoal = ref<any>(null)
+const selectedGoal = ref<Goal | null>(null)
 
-function openGoalPanel(goal: any) {
+function openGoalPanel(goal: Goal) {
   selectedGoal.value = goal
   showGoalPanel.value = true
 }
@@ -165,22 +165,54 @@ async function handleGoalPanelSaved() {
   <div class="space-y-6">
     <!-- Actions -->
     <div class="flex items-center gap-2">
-      <UButton label="Copy from previous month" icon="i-lucide-copy" variant="outline" color="neutral" size="sm" @click="handleCopy" />
+      <UButton
+        label="Copy from previous month"
+        icon="i-lucide-copy"
+        variant="outline"
+        color="neutral"
+        size="sm"
+        @click="handleCopy"
+      />
       <div class="flex-1" />
-      <UButton label="Save" icon="i-lucide-save" :loading="saving" @click="handleSave" />
+      <UButton
+        label="Save"
+        icon="i-lucide-save"
+        :loading="saving"
+        @click="handleSave"
+      />
     </div>
 
-    <div v-if="loading" class="text-center py-8 text-muted">
-      <UIcon name="i-lucide-loader-2" class="w-8 h-8 animate-spin mx-auto" />
+    <div
+      v-if="loading"
+      class="text-center py-8 text-muted"
+    >
+      <UIcon
+        name="i-lucide-loader-2"
+        class="w-8 h-8 animate-spin mx-auto"
+      />
     </div>
 
     <template v-else>
       <!-- Empty state -->
-      <div v-if="!fundEntries.length && !spendingEntries.length" class="text-center py-12 text-muted">
-        <UIcon name="i-lucide-banknote" class="w-12 h-12 mx-auto mb-4 opacity-50" />
-        <p class="text-lg">No fund sources or spending categories configured</p>
-        <p class="text-sm mb-4">Set them up in Settings first</p>
-        <UButton label="Go to Settings" icon="i-lucide-settings" to="/settings" />
+      <div
+        v-if="!fundEntries.length && !spendingEntries.length"
+        class="text-center py-12 text-muted"
+      >
+        <UIcon
+          name="i-lucide-banknote"
+          class="w-12 h-12 mx-auto mb-4 opacity-50"
+        />
+        <p class="text-lg">
+          No fund sources or spending categories configured
+        </p>
+        <p class="text-sm mb-4">
+          Set them up in Settings first
+        </p>
+        <UButton
+          label="Go to Settings"
+          icon="i-lucide-settings"
+          to="/settings"
+        />
       </div>
 
       <template v-else>
@@ -195,16 +227,25 @@ async function handleGoalPanelSaved() {
             />
             <div class="flex-1 space-y-3">
               <div>
-                <p class="text-sm text-muted">Remaining Budget</p>
-                <p class="text-3xl font-bold" :class="remaining >= 0 ? 'text-success' : 'text-error'">
+                <p class="text-sm text-muted">
+                  Remaining Budget
+                </p>
+                <p
+                  class="text-3xl font-bold"
+                  :class="remaining >= 0 ? 'text-success' : 'text-error'"
+                >
                   {{ formatCurrency(remaining) }}
                 </p>
               </div>
               <div class="text-sm text-muted space-y-1">
                 <p>{{ formatCurrency(totalFunds) }} income</p>
                 <p>- {{ formatCurrency(totalSpending) }} spending</p>
-                <p v-if="totalAccountContributions > 0">- {{ formatCurrency(totalAccountContributions) }} accounts</p>
-                <p v-if="totalGoalBudgets > 0">- {{ formatCurrency(totalGoalBudgets) }} goals</p>
+                <p v-if="totalAccountContributions > 0">
+                  - {{ formatCurrency(totalAccountContributions) }} accounts
+                </p>
+                <p v-if="totalGoalBudgets > 0">
+                  - {{ formatCurrency(totalGoalBudgets) }} goals
+                </p>
               </div>
             </div>
           </div>
@@ -216,7 +257,10 @@ async function handleGoalPanelSaved() {
           <UCard v-if="fundEntries.length">
             <template #header>
               <div class="flex items-center gap-2">
-                <UIcon name="i-lucide-trending-up" class="w-5 h-5 text-success" />
+                <UIcon
+                  name="i-lucide-trending-up"
+                  class="w-5 h-5 text-success"
+                />
                 <span class="font-semibold">Income</span>
               </div>
             </template>
@@ -227,9 +271,18 @@ async function handleGoalPanelSaved() {
                 :key="entry.fundSourceId"
                 class="flex items-center gap-3"
               >
-                <span class="text-sm flex-1 min-w-0 truncate" :class="{ 'text-muted': !entry.active }">
+                <span
+                  class="text-sm flex-1 min-w-0 truncate"
+                  :class="{ 'text-muted': !entry.active }"
+                >
                   {{ entry.label }}
-                  <UBadge v-if="!entry.active" variant="subtle" color="neutral" size="xs" class="ml-1">inactive</UBadge>
+                  <UBadge
+                    v-if="!entry.active"
+                    variant="subtle"
+                    color="neutral"
+                    size="xs"
+                    class="ml-1"
+                  >inactive</UBadge>
                 </span>
                 <UInput
                   v-model.number="entry.amount"
@@ -256,16 +309,28 @@ async function handleGoalPanelSaved() {
           <UCard v-if="spendingEntries.length">
             <template #header>
               <div class="flex items-center gap-2">
-                <UIcon name="i-lucide-trending-down" class="w-5 h-5 text-error" />
+                <UIcon
+                  name="i-lucide-trending-down"
+                  class="w-5 h-5 text-error"
+                />
                 <span class="font-semibold">Fixed Spending</span>
               </div>
             </template>
 
             <div class="space-y-3">
-              <template v-for="group in groupedSpending" :key="group.groupId ?? 'ungrouped'">
+              <template
+                v-for="group in groupedSpending"
+                :key="group.groupId ?? 'ungrouped'"
+              >
                 <!-- Group header -->
-                <div v-if="group.groupId !== null" class="flex items-center gap-2 pt-1">
-                  <UIcon :name="group.icon || 'i-lucide-folder'" class="w-4 h-4 text-muted" />
+                <div
+                  v-if="group.groupId !== null"
+                  class="flex items-center gap-2 pt-1"
+                >
+                  <UIcon
+                    :name="group.icon || 'i-lucide-folder'"
+                    class="w-4 h-4 text-muted"
+                  />
                   <span class="text-xs font-semibold text-muted uppercase tracking-wide">{{ group.label }}</span>
                 </div>
 
@@ -275,9 +340,18 @@ async function handleGoalPanelSaved() {
                   class="flex items-center gap-3"
                   :class="group.groupId !== null ? 'pl-6' : ''"
                 >
-                  <span class="text-sm flex-1 min-w-0 truncate" :class="{ 'text-muted': !entry.active }">
+                  <span
+                    class="text-sm flex-1 min-w-0 truncate"
+                    :class="{ 'text-muted': !entry.active }"
+                  >
                     {{ entry.label }}
-                    <UBadge v-if="!entry.active" variant="subtle" color="neutral" size="xs" class="ml-1">inactive</UBadge>
+                    <UBadge
+                      v-if="!entry.active"
+                      variant="subtle"
+                      color="neutral"
+                      size="xs"
+                      class="ml-1"
+                    >inactive</UBadge>
                   </span>
                   <UInput
                     v-model.number="entry.amount"
@@ -308,7 +382,10 @@ async function handleGoalPanelSaved() {
           <UCard v-if="accountEntries.length">
             <template #header>
               <div class="flex items-center gap-2">
-                <UIcon name="i-lucide-landmark" class="w-5 h-5 text-info" />
+                <UIcon
+                  name="i-lucide-landmark"
+                  class="w-5 h-5 text-info"
+                />
                 <span class="font-semibold">Accounts</span>
               </div>
             </template>
@@ -321,7 +398,10 @@ async function handleGoalPanelSaved() {
               >
                 <div class="flex items-center gap-3">
                   <div class="flex-1 min-w-0">
-                    <span class="text-sm truncate" :class="{ 'text-muted': !entry.active }">
+                    <span
+                      class="text-sm truncate"
+                      :class="{ 'text-muted': !entry.active }"
+                    >
                       {{ entry.label }}
                     </span>
                     <UBadge
@@ -352,7 +432,10 @@ async function handleGoalPanelSaved() {
                     <span class="ml-2">Limit: {{ formatCurrency(entry.creditLimit) }}</span>
                   </template>
                 </div>
-                <div v-if="entry.type === 'credit_card'" class="flex items-center gap-3">
+                <div
+                  v-if="entry.type === 'credit_card'"
+                  class="flex items-center gap-3"
+                >
                   <span class="text-xs text-muted shrink-0">Actual balance:</span>
                   <UInput
                     v-model.number="entry.actualBalance"
@@ -376,12 +459,18 @@ async function handleGoalPanelSaved() {
           <UCard>
             <template #header>
               <div class="flex items-center gap-2">
-                <UIcon name="i-lucide-target" class="w-5 h-5 text-primary" />
+                <UIcon
+                  name="i-lucide-target"
+                  class="w-5 h-5 text-primary"
+                />
                 <span class="font-semibold">Planned Goals</span>
               </div>
             </template>
 
-            <div v-if="monthGoals.length" class="space-y-3">
+            <div
+              v-if="monthGoals.length"
+              class="space-y-3"
+            >
               <div
                 v-for="goal in monthGoals"
                 :key="goal.id"
@@ -389,10 +478,17 @@ async function handleGoalPanelSaved() {
                 @click="openGoalPanel(goal)"
               >
                 <span class="text-sm flex-1 min-w-0 truncate">{{ goal.title }}</span>
-                <UBadge variant="subtle" color="neutral" size="xs">
+                <UBadge
+                  variant="subtle"
+                  color="neutral"
+                  size="xs"
+                >
                   {{ formatDeadline(goal.deadline!, goal.deadlineType) }}
                 </UBadge>
-                <span v-if="goal.totalBudget" class="text-sm font-medium text-primary shrink-0">{{ formatCurrency(goal.totalBudget) }}</span>
+                <span
+                  v-if="goal.totalBudget"
+                  class="text-sm font-medium text-primary shrink-0"
+                >{{ formatCurrency(goal.totalBudget) }}</span>
               </div>
 
               <div class="flex items-center justify-between pt-2 border-t border-default">
@@ -400,17 +496,23 @@ async function handleGoalPanelSaved() {
                 <span class="text-lg font-bold text-primary">{{ formatCurrency(totalGoalBudgets) }}</span>
               </div>
             </div>
-            <p v-else class="text-sm text-muted">No goals targeting this month.</p>
+            <p
+              v-else
+              class="text-sm text-muted"
+            >
+              No goals targeting this month.
+            </p>
           </UCard>
         </div>
-
       </template>
     </template>
 
     <!-- Goal Panel -->
     <USlideover v-model:open="showGoalPanel">
       <template #header>
-        <h3 class="text-lg font-semibold">{{ selectedGoal?.title }}</h3>
+        <h3 class="text-lg font-semibold">
+          {{ selectedGoal?.title }}
+        </h3>
       </template>
       <template #body>
         <GoalPanel

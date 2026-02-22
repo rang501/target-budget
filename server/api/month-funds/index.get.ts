@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
 
   const spending = allCategories
     .filter(c => c.active || spendingEntryMap.has(c.id))
-    .map(c => {
+    .map((c) => {
       const group = c.groupId ? groupMap.get(c.groupId) : null
       return {
         spendingCategoryId: c.id,
@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
   const accountEntries = await db.select({
     accountId: monthAccountEntries.accountId,
     plannedAmount: monthAccountEntries.plannedAmount,
-    actualBalance: monthAccountEntries.actualBalance,
+    actualBalance: monthAccountEntries.actualBalance
   }).from(monthAccountEntries)
     .where(and(eq(monthAccountEntries.year, year), eq(monthAccountEntries.month, month)))
 
@@ -83,7 +83,7 @@ export default defineEventHandler(async (event) => {
     month
   )
 
-  const accountsResult = relevantAccounts.map(a => {
+  const accountsResult = relevantAccounts.map((a) => {
     const entry = accountEntryMap.get(a.id)
     const balance = balances.get(a.id) ?? { balanceBefore: 0, balanceAfter: 0 }
     return {
@@ -94,7 +94,7 @@ export default defineEventHandler(async (event) => {
       active: a.active,
       plannedAmount: entry?.plannedAmount ?? 0,
       actualBalance: entry?.actualBalance ?? null,
-      balanceBefore: balance.balanceBefore,
+      balanceBefore: balance.balanceBefore
     }
   })
 

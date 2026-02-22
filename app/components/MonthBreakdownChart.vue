@@ -101,8 +101,15 @@ const hoveredSegment = computed(() => {
 </script>
 
 <template>
-  <div ref="chartEl" class="relative flex flex-col items-center">
-    <svg :viewBox="`0 0 ${size} ${size}`" :width="size" :height="size">
+  <div
+    ref="chartEl"
+    class="relative flex flex-col items-center"
+  >
+    <svg
+      :viewBox="`0 0 ${size} ${size}`"
+      :width="size"
+      :height="size"
+    >
       <!-- Empty state circle -->
       <circle
         v-if="total === 0"

@@ -52,8 +52,9 @@ async function handleCreate() {
     showCreateModal.value = false
     await fetchMonths()
     navigateTo(`/funds/${selectedYear.value}-${selectedMonth.value}`)
-  } catch (e: any) {
-    const msg = e?.response?._data?.statusMessage || e.message
+  } catch (e: unknown) {
+    const err = e as { response?: { _data?: { statusMessage?: string } }, message?: string }
+    const msg = err?.response?._data?.statusMessage || err.message
     toast.add({ title: 'Error', description: msg, color: 'error' })
   } finally {
     creating.value = false
@@ -64,22 +65,44 @@ async function handleCreate() {
 <template>
   <div class="space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Monthly Funds</h1>
-      <UButton label="New Month" icon="i-lucide-plus" @click="showCreateModal = true" />
+      <h1 class="text-2xl font-bold">
+        Monthly Funds
+      </h1>
+      <UButton
+        label="New Month"
+        icon="i-lucide-plus"
+        @click="showCreateModal = true"
+      />
     </div>
 
     <!-- Empty state -->
-    <div v-if="!months.length" class="text-center py-16">
-      <UIcon name="i-lucide-banknote" class="w-16 h-16 mx-auto mb-4 text-muted opacity-50" />
-      <h2 class="text-xl font-semibold mb-2">No budget months yet</h2>
+    <div
+      v-if="!months.length"
+      class="text-center py-16"
+    >
+      <UIcon
+        name="i-lucide-banknote"
+        class="w-16 h-16 mx-auto mb-4 text-muted opacity-50"
+      />
+      <h2 class="text-xl font-semibold mb-2">
+        No budget months yet
+      </h2>
       <p class="text-muted mb-6 max-w-md mx-auto">
         Create your first budget month to start tracking income and spending.
       </p>
-      <UButton label="Create First Month" icon="i-lucide-plus" size="lg" @click="showCreateModal = true" />
+      <UButton
+        label="Create First Month"
+        icon="i-lucide-plus"
+        size="lg"
+        @click="showCreateModal = true"
+      />
     </div>
 
     <!-- Month cards -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div
+      v-else
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+    >
       <NuxtLink
         v-for="m in months"
         :key="`${m.year}-${m.month}`"
@@ -100,12 +123,18 @@ async function handleCreate() {
               <span class="font-medium text-error">{{ formatCurrency(m.totalSpending) }}</span>
             </div>
 
-            <div v-if="m.totalAccountContributions > 0" class="flex items-center justify-between text-sm">
+            <div
+              v-if="m.totalAccountContributions > 0"
+              class="flex items-center justify-between text-sm"
+            >
               <span class="text-muted">Accounts</span>
               <span class="font-medium text-info">{{ formatCurrency(m.totalAccountContributions) }}</span>
             </div>
 
-            <div v-if="m.totalGoalBudgets > 0" class="flex items-center justify-between text-sm">
+            <div
+              v-if="m.totalGoalBudgets > 0"
+              class="flex items-center justify-between text-sm"
+            >
               <span class="text-muted">Goals</span>
               <span class="font-medium text-primary">{{ formatCurrency(m.totalGoalBudgets) }}</span>
             </div>
@@ -127,18 +156,30 @@ async function handleCreate() {
     <!-- Create Month Modal -->
     <UModal v-model:open="showCreateModal">
       <template #header>
-        <h3 class="text-lg font-semibold">New Budget Month</h3>
+        <h3 class="text-lg font-semibold">
+          New Budget Month
+        </h3>
       </template>
       <template #body>
         <div class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium mb-1">Month</label>
-              <USelect v-model="newMonth" :items="monthOptions" value-key="value" class="w-full" />
+              <USelect
+                v-model="newMonth"
+                :items="monthOptions"
+                value-key="value"
+                class="w-full"
+              />
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">Year</label>
-              <USelect v-model="newYear" :items="yearOptions" value-key="value" class="w-full" />
+              <USelect
+                v-model="newYear"
+                :items="yearOptions"
+                value-key="value"
+                class="w-full"
+              />
             </div>
           </div>
 
@@ -147,14 +188,22 @@ async function handleCreate() {
             <span class="text-sm">Copy values from previous month</span>
           </label>
 
-          <p v-if="monthAlreadyExists" class="text-sm text-warning">
+          <p
+            v-if="monthAlreadyExists"
+            class="text-sm text-warning"
+          >
             This month already exists. You can open it from the list.
           </p>
         </div>
       </template>
       <template #footer>
         <div class="flex justify-end gap-2">
-          <UButton label="Cancel" color="neutral" variant="ghost" @click="showCreateModal = false" />
+          <UButton
+            label="Cancel"
+            color="neutral"
+            variant="ghost"
+            @click="showCreateModal = false"
+          />
           <UButton
             label="Create"
             :loading="creating"

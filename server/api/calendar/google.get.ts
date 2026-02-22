@@ -67,8 +67,9 @@ export default defineEventHandler(async (event) => {
         htmlLink: evt.htmlLink
       }))
     }
-  } catch (error: any) {
-    if (error.code === 401 || error.code === 403) {
+  } catch (error: unknown) {
+    const code = (error as { code?: number }).code
+    if (code === 401 || code === 403) {
       return { events: [], connected: false, error: 'Token expired. Please re-authenticate.' }
     }
     throw error

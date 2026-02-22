@@ -1,3 +1,4 @@
+import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 import { sqliteTable, text, integer, real, blob, uniqueIndex } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 
@@ -22,7 +23,7 @@ export const goals = sqliteTable('goals', {
   deadlineType: text('deadline_type', { enum: ['day', 'week', 'month'] }),
   done: integer('done', { mode: 'boolean' }).notNull().default(false),
   notes: text('notes'),
-  parentId: integer('parent_id').references((): any => goals.id, { onDelete: 'cascade' }),
+  parentId: integer('parent_id').references((): AnySQLiteColumn => goals.id, { onDelete: 'cascade' }),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
   updatedAt: text('updated_at').notNull().default(sql`(datetime('now'))`)
@@ -70,7 +71,7 @@ export const monthFundEntries = sqliteTable('month_fund_entries', {
   month: integer('month').notNull(),
   fundSourceId: integer('fund_source_id').notNull().references(() => fundSources.id, { onDelete: 'cascade' }),
   amount: real('amount').notNull().default(0)
-}, (table) => [
+}, table => [
   uniqueIndex('month_fund_entries_unique').on(table.year, table.month, table.fundSourceId)
 ])
 
@@ -80,7 +81,7 @@ export const monthSpendingEntries = sqliteTable('month_spending_entries', {
   month: integer('month').notNull(),
   spendingCategoryId: integer('spending_category_id').notNull().references(() => spendingCategories.id, { onDelete: 'cascade' }),
   amount: real('amount').notNull().default(0)
-}, (table) => [
+}, table => [
   uniqueIndex('month_spending_entries_unique').on(table.year, table.month, table.spendingCategoryId)
 ])
 
@@ -102,8 +103,8 @@ export const monthAccountEntries = sqliteTable('month_account_entries', {
   month: integer('month').notNull(),
   accountId: integer('account_id').notNull().references(() => accounts.id, { onDelete: 'cascade' }),
   plannedAmount: real('planned_amount').notNull().default(0),
-  actualBalance: real('actual_balance'),
-}, (table) => [
+  actualBalance: real('actual_balance')
+}, table => [
   uniqueIndex('month_account_entries_unique').on(table.year, table.month, table.accountId)
 ])
 
@@ -111,7 +112,7 @@ export const goalAccountFunding = sqliteTable('goal_account_funding', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   goalId: integer('goal_id').notNull().references(() => goals.id, { onDelete: 'cascade' }),
   accountId: integer('account_id').notNull().references(() => accounts.id, { onDelete: 'cascade' }),
-  amount: real('amount').notNull().default(0),
-}, (table) => [
+  amount: real('amount').notNull().default(0)
+}, table => [
   uniqueIndex('goal_account_funding_unique').on(table.goalId, table.accountId)
 ])

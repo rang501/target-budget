@@ -11,10 +11,6 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  future: {
-    compatibilityVersion: 4
-  },
-
   runtimeConfig: {
     databasePath: './data/flexbudget.db',
     oauth: {
@@ -26,6 +22,10 @@ export default defineNuxtConfig({
     session: {
       password: ''
     }
+  },
+
+  future: {
+    compatibilityVersion: 4
   },
 
   compatibilityDate: '2025-01-15',

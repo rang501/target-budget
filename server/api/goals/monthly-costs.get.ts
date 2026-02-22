@@ -77,7 +77,7 @@ export default defineEventHandler(async () => {
     deadline: goals.deadline,
     deadlineType: goals.deadlineType,
     done: goals.done,
-    parentId: goals.parentId,
+    parentId: goals.parentId
   }).from(goals)
 
   const goalTree = buildTree(allGoals, null)

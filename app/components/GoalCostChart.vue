@@ -117,8 +117,14 @@ function fullMonthLabel(bar: { label: string, year: number }): string {
 </script>
 
 <template>
-  <div ref="chartEl" class="relative">
-    <svg :viewBox="`0 0 ${width} ${height}`" class="w-full h-auto">
+  <div
+    ref="chartEl"
+    class="relative"
+  >
+    <svg
+      :viewBox="`0 0 ${width} ${height}`"
+      class="w-full h-auto"
+    >
       <!-- Y-axis grid lines -->
       <line
         v-for="tick in yTicks"
@@ -144,7 +150,10 @@ function fullMonthLabel(bar: { label: string, year: number }): string {
       </text>
 
       <!-- Stacked bars -->
-      <template v-for="(bar, i) in bars" :key="i">
+      <template
+        v-for="(bar, i) in bars"
+        :key="i"
+      >
         <!-- Spending segment (bottom) -->
         <rect
           v-if="bar.spendingH > 0"
@@ -236,17 +245,28 @@ function fullMonthLabel(bar: { label: string, year: number }): string {
         transform: 'translate(-50%, -100%)'
       }"
     >
-      <p class="font-semibold mb-1">{{ fullMonthLabel(hoveredBar) }}</p>
+      <p class="font-semibold mb-1">
+        {{ fullMonthLabel(hoveredBar) }}
+      </p>
       <div class="space-y-0.5">
-        <div v-if="hoveredBar.spending" class="flex items-center gap-2 justify-between">
+        <div
+          v-if="hoveredBar.spending"
+          class="flex items-center gap-2 justify-between"
+        >
           <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-error inline-block" />Spending</span>
           <span class="font-medium">{{ formatCurrency(hoveredBar.spending) }}</span>
         </div>
-        <div v-if="hoveredBar.goals" class="flex items-center gap-2 justify-between">
+        <div
+          v-if="hoveredBar.goals"
+          class="flex items-center gap-2 justify-between"
+        >
           <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-primary inline-block" />Goals</span>
           <span class="font-medium">{{ formatCurrency(hoveredBar.goals) }}</span>
         </div>
-        <div v-if="hoveredBar.accounts" class="flex items-center gap-2 justify-between">
+        <div
+          v-if="hoveredBar.accounts"
+          class="flex items-center gap-2 justify-between"
+        >
           <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-info inline-block" />Accounts</span>
           <span class="font-medium">{{ formatCurrency(hoveredBar.accounts) }}</span>
         </div>

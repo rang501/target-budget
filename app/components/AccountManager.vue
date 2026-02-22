@@ -146,13 +146,28 @@ const sortedItems = computed(() => [...props.items].sort((a, b) => a.sortOrder -
           size="sm"
           class="w-28"
         />
-        <UButton icon="i-lucide-check" size="xs" color="primary" variant="ghost" @click="saveEdit" />
-        <UButton icon="i-lucide-x" size="xs" color="neutral" variant="ghost" @click="cancelEdit" />
+        <UButton
+          icon="i-lucide-check"
+          size="xs"
+          color="primary"
+          variant="ghost"
+          @click="saveEdit"
+        />
+        <UButton
+          icon="i-lucide-x"
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          @click="cancelEdit"
+        />
       </template>
 
       <!-- Display mode -->
       <template v-else>
-        <span class="flex-1 text-sm" :class="{ 'line-through': !item.active }">{{ item.label }}</span>
+        <span
+          class="flex-1 text-sm"
+          :class="{ 'line-through': !item.active }"
+        >{{ item.label }}</span>
 
         <UBadge
           variant="subtle"
@@ -162,11 +177,21 @@ const sortedItems = computed(() => [...props.items].sort((a, b) => a.sortOrder -
           {{ item.type === 'savings' ? 'Savings' : 'Credit Card' }}
         </UBadge>
 
-        <span v-if="item.type === 'credit_card' && item.creditLimit" class="text-xs text-muted">
+        <span
+          v-if="item.type === 'credit_card' && item.creditLimit"
+          class="text-xs text-muted"
+        >
           {{ formatCurrency(item.creditLimit) }}
         </span>
 
-        <UBadge v-if="!item.active" variant="subtle" color="neutral" size="xs">inactive</UBadge>
+        <UBadge
+          v-if="!item.active"
+          variant="subtle"
+          color="neutral"
+          size="xs"
+        >
+          inactive
+        </UBadge>
 
         <UButton
           icon="i-lucide-pencil"

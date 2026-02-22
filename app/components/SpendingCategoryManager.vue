@@ -234,8 +234,20 @@ function onGroupDragEnd() {
             @keydown.enter="saveEditGroup"
             @keydown.escape="cancelEditGroup"
           />
-          <UButton icon="i-lucide-check" size="xs" color="primary" variant="ghost" @click="saveEditGroup" />
-          <UButton icon="i-lucide-x" size="xs" color="neutral" variant="ghost" @click="cancelEditGroup" />
+          <UButton
+            icon="i-lucide-check"
+            size="xs"
+            color="primary"
+            variant="ghost"
+            @click="saveEditGroup"
+          />
+          <UButton
+            icon="i-lucide-x"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            @click="cancelEditGroup"
+          />
         </template>
         <template v-else>
           <span
@@ -307,12 +319,34 @@ function onGroupDragEnd() {
               @keydown.enter="saveEditCategory"
               @keydown.escape="cancelEditCategory"
             />
-            <UButton icon="i-lucide-check" size="xs" color="primary" variant="ghost" @click="saveEditCategory" />
-            <UButton icon="i-lucide-x" size="xs" color="neutral" variant="ghost" @click="cancelEditCategory" />
+            <UButton
+              icon="i-lucide-check"
+              size="xs"
+              color="primary"
+              variant="ghost"
+              @click="saveEditCategory"
+            />
+            <UButton
+              icon="i-lucide-x"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              @click="cancelEditCategory"
+            />
           </template>
           <template v-else>
-            <span class="flex-1 text-sm" :class="{ 'line-through': !cat.active }">{{ cat.label }}</span>
-            <UBadge v-if="!cat.active" variant="subtle" color="neutral" size="xs">inactive</UBadge>
+            <span
+              class="flex-1 text-sm"
+              :class="{ 'line-through': !cat.active }"
+            >{{ cat.label }}</span>
+            <UBadge
+              v-if="!cat.active"
+              variant="subtle"
+              color="neutral"
+              size="xs"
+            >
+              inactive
+            </UBadge>
             <UButton
               icon="i-lucide-pencil"
               size="xs"
@@ -374,7 +408,10 @@ function onGroupDragEnd() {
       class="border border-[var(--ui-border)] rounded-lg overflow-hidden"
     >
       <div class="flex items-center gap-2 px-3 py-2 bg-elevated">
-        <UIcon name="i-lucide-inbox" class="w-4 h-4 text-muted" />
+        <UIcon
+          name="i-lucide-inbox"
+          class="w-4 h-4 text-muted"
+        />
         <span class="flex-1 text-sm font-medium text-muted">
           Ungrouped
           <span class="text-xs ml-1">({{ categoriesForGroup(null).length }})</span>
@@ -416,12 +453,34 @@ function onGroupDragEnd() {
               @keydown.enter="saveEditCategory"
               @keydown.escape="cancelEditCategory"
             />
-            <UButton icon="i-lucide-check" size="xs" color="primary" variant="ghost" @click="saveEditCategory" />
-            <UButton icon="i-lucide-x" size="xs" color="neutral" variant="ghost" @click="cancelEditCategory" />
+            <UButton
+              icon="i-lucide-check"
+              size="xs"
+              color="primary"
+              variant="ghost"
+              @click="saveEditCategory"
+            />
+            <UButton
+              icon="i-lucide-x"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              @click="cancelEditCategory"
+            />
           </template>
           <template v-else>
-            <span class="flex-1 text-sm" :class="{ 'line-through': !cat.active }">{{ cat.label }}</span>
-            <UBadge v-if="!cat.active" variant="subtle" color="neutral" size="xs">inactive</UBadge>
+            <span
+              class="flex-1 text-sm"
+              :class="{ 'line-through': !cat.active }"
+            >{{ cat.label }}</span>
+            <UBadge
+              v-if="!cat.active"
+              variant="subtle"
+              color="neutral"
+              size="xs"
+            >
+              inactive
+            </UBadge>
             <UButton
               icon="i-lucide-pencil"
               size="xs"
@@ -459,7 +518,10 @@ function onGroupDragEnd() {
     </div>
 
     <!-- Add new category (ungrouped) when no groups exist -->
-    <div v-if="sortedGroups.length === 0" class="flex items-center gap-2">
+    <div
+      v-if="sortedGroups.length === 0"
+      class="flex items-center gap-2"
+    >
       <UInput
         v-model="newCatLabels['null']"
         placeholder="New category..."

@@ -17,8 +17,15 @@ const breakdown = computed(() => {
 </script>
 
 <template>
-  <div v-if="breakdown.length > 0" class="space-y-3">
-    <div v-for="item in breakdown" :key="item.goal.id" class="space-y-1">
+  <div
+    v-if="breakdown.length > 0"
+    class="space-y-3"
+  >
+    <div
+      v-for="item in breakdown"
+      :key="item.goal.id"
+      class="space-y-1"
+    >
       <div class="flex items-center justify-between text-sm">
         <span class="truncate">{{ item.goal.title }}</span>
         <span class="font-medium shrink-0 ml-2">{{ formatCurrency(item.totalBudget) }}</span>
@@ -31,5 +38,10 @@ const breakdown = computed(() => {
       </div>
     </div>
   </div>
-  <p v-else class="text-sm text-muted">No budget data to display</p>
+  <p
+    v-else
+    class="text-sm text-muted"
+  >
+    No budget data to display
+  </p>
 </template>
